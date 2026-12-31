@@ -3,16 +3,25 @@ package com.focusshield.studyhub
 import android.content.Intent
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.app.Activity
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.app.TimePickerDialog
+import android.app.NotificationManager
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,14 +43,17 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -51,8 +63,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -65,28 +79,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.Base64
 import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 501)
+        }
         setContent { FocusShieldApp() }
     }
 }
@@ -98,13 +126,16 @@ private val accentOptions = listOf(
     "Violet" to Color(0xFFBB86FC)
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FocusShieldApp() {
     val context = LocalContext.current
     SideEffect { AppContextHolder.context = context.applicationContext }
     val prefs = remember { context.getSharedPreferences("focusshield", Context.MODE_PRIVATE) }
+    val nav = rememberNavController()
+    val backStack by nav.currentBackStackEntryAsState()
+    val route = backStack?.destination?.route ?: "home"
     var content by remember { mutableStateOf(ContentStore.load(context)) }
-    var page by remember { mutableStateOf("Home") }
     var theme by remember { mutableStateOf(prefs.getString("theme", "AMOLED") ?: "AMOLED") }
     var accentName by remember { mutableStateOf(prefs.getString("accent", "Cyan") ?: "Cyan") }
     var accentHex by remember { mutableStateOf(prefs.getString("accent_hex", "") ?: "") }
@@ -114,14 +145,59 @@ private fun FocusShieldApp() {
     var selectedClass by remember { mutableStateOf(0) }
     var selectedSubject by remember { mutableStateOf(0) }
     var selectedChapter by remember { mutableStateOf<JsonObject?>(null) }
-    var sessionActive by remember { mutableStateOf(prefs.getBoolean("session_active", false)) }
-    var challenge by remember { mutableStateOf<List<MathProblem>?>(null) }
-    var challengeAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var sessionActive by remember { mutableStateOf(StudyPersistence.sessionActive(context)) }
+    var strictMode by remember { mutableStateOf(StudyPersistence.strictMode(context)) }
+    var dndGranted by remember { mutableStateOf(StudyPersistence.notificationPolicyGranted(context)) }
+    var showMathUnlockDialog by remember { mutableStateOf(false) }
+    var mathProblems by remember { mutableStateOf(emptyList<MathProblem>()) }
+    var mathProblemIndex by remember { mutableStateOf(0) }
+    var mathAnswer by remember { mutableStateOf("") }
+    var mathError by remember { mutableStateOf("") }
+    var unlockAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        while (true) {
+            sessionActive = StudyPersistence.sessionActive(context)
+            strictMode = StudyPersistence.strictMode(context)
+            dndGranted = StudyPersistence.notificationPolicyGranted(context)
+            delay(2_000)
+        }
+    }
     val accent = remember(accentName, accentHex) {
         parseColor(accentHex) ?: accentOptions.firstOrNull { it.first == accentName }?.second ?: accentOptions.first().second
     }
     val background = if (theme == "AMOLED") Color.Black else Color(0xFF101116)
+
+    fun endSession() {
+        val startedAt = prefs.getLong("session_started_at", 0L)
+        if (startedAt > 0L) StudyPersistence.addCompletedStudy(context, (System.currentTimeMillis() - startedAt) / 1000)
+        StudyPersistence.setManualSession(context, false)
+        prefs.edit().remove("session_started_at").apply()
+        sessionActive = StudyPersistence.sessionActive(context)
+        if (!prefs.getBoolean("routine_active", false)) StudyPersistence.setDoNotDisturb(context, false)
+    }
+
+    fun requestMathUnlock(action: () -> Unit) {
+        mathProblems = MathChallenge.generate(selectedMathLevel(content, selectedClass), 10)
+        mathProblemIndex = 0
+        mathAnswer = ""
+        mathError = ""
+        unlockAction = action
+        showMathUnlockDialog = true
+    }
+
+    fun startSession() {
+        if (!StudyPersistence.notificationPolicyGranted(context)) {
+            StudyPersistence.requestNotificationPolicy(context)
+            notice = "Allow FocusShield DND access, then start the session again."
+            return
+        }
+        syncFocusConfig(content, prefs)
+        StudyPersistence.setManualSession(context, true)
+        prefs.edit().putLong("session_started_at", System.currentTimeMillis()).apply()
+        StudyPersistence.setDoNotDisturb(context, true)
+        sessionActive = true
+    }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -134,48 +210,57 @@ private fun FocusShieldApp() {
             onSurface = Color(0xFFF2F2F7)
         )
     ) {
+        BackHandler(enabled = route != "home") {
+            if (!nav.popBackStack()) nav.navigate("home")
+        }
         Scaffold(
             containerColor = background,
             topBar = {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("FOCUSSHIELD", color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                        Text("Study Hub", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
-                    if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                    else TextButton(onClick = {
-                        loading = true
-                        scope.launch {
-                            val result = runCatching {
-                                withContext(Dispatchers.IO) { ContentStore.refresh(context, rawUrl) }
-                            }
-                            result.onSuccess {
-                                content = it
-                                notice = "Study content refreshed."
-                            }.onFailure { notice = it.message ?: "Refresh failed." }
-                            loading = false
+                TopAppBar(
+                    title = {
+                        Column {
+                            Text("FOCUSSHIELD", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            Text(routeTitle(route), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
-                    }) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
-                        Text(" Refresh")
+                    },
+                    navigationIcon = {
+                        if (route != "home") {
+                            TextButton(onClick = { if (!nav.popBackStack()) nav.navigate("home") }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            }
+                        }
+                    },
+                    actions = {
+                        if (loading) CircularProgressIndicator(Modifier.padding(horizontal = 14.dp).size(22.dp), strokeWidth = 2.dp)
+                        else TextButton(onClick = {
+                            loading = true
+                            scope.launch {
+                                val result = runCatching {
+                                    withContext(Dispatchers.IO) { ContentStore.refresh(context, rawUrl) }
+                                }
+                                result.onSuccess { content = it; notice = "Study content refreshed." }
+                                    .onFailure { notice = it.message ?: "Refresh failed." }
+                                loading = false
+                            }
+                        }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh content")
+                            Text(" Refresh")
+                        }
                     }
-                }
+                )
             },
             bottomBar = {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     listOf(
-                        Triple("Home", Icons.Default.Home, "Home"),
-                        Triple("Study", Icons.Default.LibraryBooks, "Library"),
-                        Triple("Tools", Icons.Default.Calculate, "Tools"),
-                        Triple("Focus", Icons.Default.Shield, "Focus"),
-                        Triple("Settings", Icons.Default.Settings, "Settings")
+                        Triple("Home", Icons.Default.Home, "home"),
+                        Triple("Study", Icons.Default.LibraryBooks, "subjects"),
+                        Triple("Timer", Icons.Default.Calculate, "timer"),
+                        Triple("Focus", Icons.Default.Shield, "focus"),
+                        Triple("Settings", Icons.Default.Settings, "settings")
                     ).forEach { (label, icon, destination) ->
                         NavigationBarItem(
-                            selected = page == destination || (destination == "Tools" && page == "Music"),
-                            onClick = { page = destination },
+                            selected = route == destination || (destination == "calculator" && route == "timer"),
+                            onClick = { nav.navigateRoot(destination) },
                             icon = { Icon(icon, contentDescription = label) },
                             label = { Text(label) }
                         )
@@ -183,133 +268,199 @@ private fun FocusShieldApp() {
                 }
             }
         ) { insets ->
-            Column(
-                Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)
-            ) {
-                if (notice.isNotBlank() && page != "Settings" && page != "Admin") {
-                    Text(notice, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
-                }
-                when (page) {
-                    "Home" -> Dashboard(content, accent, sessionActive, onNavigate = { page = it })
-                    "Library" -> LibraryScreen(
-                        content, selectedClass, selectedSubject,
-                        onClass = { selectedClass = it; selectedSubject = 0 },
-                        onSubject = { selectedSubject = it },
-                        onChapter = { selectedChapter = it; page = "Chapter" }
-                    )
-                    "Chapter" -> selectedChapter?.let { ChapterScreen(it, accent) } ?: run { page = "Library" }
-                    "Tools" -> ToolsScreen(onCalculator = { page = "Calculator" }, onMusic = { page = "Music" })
-                    "Music" -> MusicScreen(content)
-                    "Calculator" -> CalculatorScreen()
-                    "Focus" -> FocusScreen(
-                        content = content,
-                        active = sessionActive,
-                        onStart = {
-                            syncFocusConfig(content, prefs)
-                            prefs.edit().putBoolean("session_active", true).apply()
-                            sessionActive = true
-                        },
-                        onStop = {
-                            val level = selectedMathLevel(content, selectedClass)
-                            challenge = MathChallenge.generate(level)
-                            challengeAction = {
-                                prefs.edit().putBoolean("session_active", false).apply()
-                                sessionActive = false
-                            }
-                        },
-                        onSettingChange = { key, value ->
-                            val level = selectedMathLevel(content, selectedClass)
-                            challenge = MathChallenge.generate(level)
-                            challengeAction = {
-                                content.getAsJsonObject("app_config").getAsJsonObject("focus_shield")
-                                    .addProperty(key, value)
-                                ContentStore.save(context, content)
-                                syncFocusConfig(content, prefs)
-                            }
-                        },
-                        onAccessibility = {
-                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        }
-                    )
-                    "Settings" -> SettingsScreen(
-                        theme, accentName, accentHex, rawUrl, notice,
-                        onTheme = {
-                            theme = it
-                            prefs.edit().putString("theme", it).apply()
-                        },
-                        onAccent = {
-                            accentName = it
-                            accentHex = ""
-                            prefs.edit().putString("accent", it).remove("accent_hex").apply()
-                        },
-                        onAccentHex = { accentHex = it },
-                        onSaveAccent = {
-                            if (parseColor(accentHex) != null) {
-                                prefs.edit().putString("accent_hex", accentHex).apply()
-                                notice = "Accent color updated."
-                            } else notice = "Enter a valid hex color such as #00E5FF."
-                        },
-                        onRawUrl = { rawUrl = it },
-                        onSaveUrl = {
-                            if (rawUrl.startsWith("https://")) {
-                                ContentStore.saveRawUrl(context, rawUrl)
-                                notice = "Raw URL saved."
-                            } else notice = "Enter an HTTPS URL."
-                        },
-                        onAdmin = { page = "AdminLogin" }
-                    )
-                    "AdminLogin" -> AdminLoginScreen(
-                        content = content,
-                        onCancel = { page = "Settings" },
-                        onSuccess = { page = "Admin" }
-                    )
-                    "Admin" -> AdminScreen(
-                        content = content,
-                        publishNotice = notice,
-                        onContentChange = {
-                            content = it
-                            ContentStore.save(context, content)
-                        },
-                        onFocusConfigSave = { updated, mathLevel, adminClassIndex ->
-                            challenge = MathChallenge.generate(selectedMathLevel(content, selectedClass))
-                            challengeAction = {
-                                content.getAsJsonObject("app_config").add("focus_shield", updated)
-                                content.array("classes").getOrNull(adminClassIndex)?.asJsonObject
-                                    ?.addProperty("math_lock_level", mathLevel)
-                                ContentStore.save(context, content)
-                                syncFocusConfig(content, prefs)
-                            }
-                        },
-                        onPublish = { token, repo ->
-                            loading = true
-                            scope.launch {
-                                val result = runCatching {
-                                    withContext(Dispatchers.IO) { publishContent(content, token, repo) }
-                                }
-                                notice = result.fold({ "Published to GitHub." }, { it.message ?: "Publish failed." })
-                                loading = false
-                            }
-                        },
-                        onExit = { page = "Settings" }
-                    )
-                    else -> {
-                        page = "Home"
+            Box(Modifier.fillMaxSize().padding(insets)) {
+                NavHost(navController = nav, startDestination = "home", modifier = Modifier.fillMaxSize()) {
+                    composable("home") {
+                        ScrollablePage(notice) { Dashboard(content, accent, sessionActive) { nav.navigate(it) } }
                     }
+                    composable("subjects") {
+                        ScrollablePage(notice) {
+                            LibraryScreen(content, selectedClass, onClass = { selectedClass = it; selectedSubject = 0 }) {
+                                selectedSubject = it
+                                nav.navigate("chapters")
+                            }
+                        }
+                    }
+                    composable("chapters") {
+                        ScrollablePage(notice) {
+                            ChapterListScreen(content, selectedClass, selectedSubject, accent) {
+                                selectedChapter = it
+                                nav.navigate("chapter")
+                            }
+                        }
+                    }
+                    composable("chapter") {
+                        ScrollablePage(notice) {
+                            selectedChapter?.let { ChapterScreen(it, accent) } ?: TextButton(onClick = { nav.popBackStack() }) {
+                                Text("Chapter unavailable · go back")
+                            }
+                        }
+                    }
+                    composable("tools") { ScrollablePage(notice) { ToolsScreen({ nav.navigate("calculator") }, { nav.navigate("music") }) } }
+                    composable("calculator") { ScrollablePage(notice) { CalculatorScreen() } }
+                    composable("music") { ScrollablePage(notice) { MusicScreen(content) } }
+                    composable("focus") {
+                        ScrollablePage(notice) { FocusScreen(
+                            content = content,
+                            active = sessionActive,
+                            strictMode = strictMode,
+                            dndGranted = dndGranted,
+                            onStart = ::startSession,
+                            onStop = {
+                                val stop = { endSession() }
+                                if (StudyPersistence.strictMode(context)) requestMathUnlock(stop) else stop()
+                            },
+                            onStrictModeChange = { enabled ->
+                                if (enabled) {
+                                    StudyPersistence.setStrictMode(context, true)
+                                    strictMode = true
+                                } else {
+                                    requestMathUnlock {
+                                        StudyPersistence.setStrictMode(context, false)
+                                        strictMode = false
+                                        endSession()
+                                        context.getSharedPreferences("focusshield", Context.MODE_PRIVATE)
+                                            .edit().putBoolean("routine_active", false).putStringSet("active_routine_ids", emptySet()).apply()
+                                        StudyPersistence.setDoNotDisturb(context, false)
+                                    }
+                                }
+                            },
+                            onDndPermission = { StudyPersistence.requestNotificationPolicy(context) },
+                            onAccessibility = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                        ) }
+                    }
+                    composable("settings") {
+                        ScrollablePage(notice) { SettingsScreen(
+                            theme, accentName, accentHex, rawUrl, notice,
+                            onTheme = { theme = it; prefs.edit().putString("theme", it).apply() },
+                            onAccent = { accentName = it; accentHex = ""; prefs.edit().putString("accent", it).remove("accent_hex").apply() },
+                            onAccentHex = { accentHex = it },
+                            onSaveAccent = {
+                                if (parseColor(accentHex) != null) {
+                                    prefs.edit().putString("accent_hex", accentHex).apply()
+                                    notice = "Accent color updated."
+                                } else notice = "Enter a valid hex color such as #00E5FF."
+                            },
+                            onRawUrl = { rawUrl = it },
+                            onSaveUrl = {
+                                if (rawUrl.startsWith("https://")) {
+                                    ContentStore.saveRawUrl(context, rawUrl)
+                                    notice = "Raw URL saved."
+                                } else notice = "Enter an HTTPS URL."
+                            },
+                            onAdmin = { nav.navigate("admin-login") }
+                        ) }
+                    }
+                    composable("admin-login") {
+                        ScrollablePage(notice) { AdminLoginScreen(content, onCancel = { nav.popBackStack() }, onSuccess = { nav.navigate("admin") }) }
+                    }
+                    composable("admin") {
+                        ScrollablePage(notice) { AdminScreen(
+                            content = content,
+                            publishNotice = notice,
+                            onContentChange = { content = it; ContentStore.save(context, it) },
+                            onFocusConfigSave = { updated, mathLevel, adminClassIndex ->
+                                requestMathUnlock {
+                                    content.getAsJsonObject("app_config").add("focus_shield", updated)
+                                    content.array("classes").getOrNull(adminClassIndex)?.asJsonObject
+                                        ?.addProperty("math_lock_level", mathLevel)
+                                    ContentStore.save(context, content)
+                                    syncFocusConfig(content, prefs)
+                                }
+                            },
+                            onPublish = { token, repo ->
+                                loading = true
+                                scope.launch {
+                                    val result = runCatching {
+                                        withContext(Dispatchers.IO) { publishContent(content, token, repo) }
+                                    }
+                                    notice = result.fold({ "Published to GitHub." }, { it.message ?: "Publish failed." })
+                                    loading = false
+                                }
+                            },
+                            onExit = { nav.popBackStack() }
+                        ) }
+                    }
+                    composable("timer") {
+                        ScrollablePage(notice) { TimerScreen(
+                            active = sessionActive,
+                            onStartStudy = ::startSession,
+                            onStopStudy = ::endSession
+                        ) }
+                    }
+                    composable("analytics") { ScrollablePage(notice) { AnalyticsScreen(StudyPersistence.analytics(context)) } }
+                    composable("tasks") {
+                        ScrollablePage(notice) { TasksScreen(
+                            tasks = StudyPersistence.readArray(context, todayTasksKey()),
+                            onTasksChanged = { StudyPersistence.writeArray(context, todayTasksKey(), it) }
+                        ) }
+                    }
+                    composable("routine") { ScrollablePage(notice) { RoutineScreen() } }
+                    composable("alarm") { ScrollablePage(notice) { MorningAlarmScreen() } }
                 }
-                Spacer(Modifier.height(24.dp))
             }
         }
-        if (challenge != null) {
-            MathChallengeDialog(
-                problems = challenge!!,
-                onCancel = { challenge = null; challengeAction = null },
-                onSuccess = {
-                    challenge = null
-                    challengeAction?.invoke()
-                    challengeAction = null
+        if (showMathUnlockDialog) {
+            MathUnlockDialog(
+                problem = mathProblems.getOrNull(mathProblemIndex),
+                index = mathProblemIndex,
+                answer = mathAnswer,
+                error = mathError,
+                onAnswer = { mathAnswer = it; mathError = "" },
+                onCancel = { showMathUnlockDialog = false; unlockAction = null },
+                onSubmit = {
+                    val problem = mathProblems.getOrNull(mathProblemIndex)
+                    if (problem != null && MathChallenge.isCorrect(mathAnswer, problem.answer)) {
+                        if (mathProblemIndex == 9) {
+                            showMathUnlockDialog = false
+                            unlockAction?.invoke()
+                            unlockAction = null
+                        } else {
+                            mathProblemIndex++
+                            mathAnswer = ""
+                        }
+                    } else mathError = "Incorrect answer. Try again."
                 }
             )
         }
+    }
+}
+
+private fun NavHostController.navigateRoot(route: String) {
+    navigate(route) {
+        popUpTo("home") { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+private fun routeTitle(route: String): String = when (route) {
+    "home" -> "Study Hub"
+    "subjects" -> "Subjects"
+    "chapters" -> "Chapters"
+    "chapter" -> "Chapter Resources"
+    "tools" -> "Study Tools"
+    "calculator" -> "Calculator"
+    "music" -> "Study Music"
+    "focus" -> "FocusShield"
+    "settings" -> "Settings"
+    "admin-login", "admin" -> "Admin"
+    "timer" -> "Study Timer"
+    "analytics" -> "Analytics"
+    "tasks" -> "Daily Tasks"
+    "routine" -> "Routine"
+    "alarm" -> "Morning Alarm"
+    else -> "Study Hub"
+}
+
+@Composable
+private fun ScrollablePage(notice: String, content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)
+    ) {
+        if (notice.isNotBlank()) Text(notice, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
+        content()
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -338,12 +489,20 @@ private fun Dashboard(content: JsonObject, accent: Color, active: Boolean, onNav
                 Text(if (active) "Focus session active" else "Ready to focus", fontWeight = FontWeight.Bold)
                 Text(if (active) "Distraction blocking is on." else "Set up FocusShield before your next study block.", color = Color.LightGray)
             }
-            TextButton(onClick = { onNavigate("Focus") }) { Text(if (active) "View" else "Start") }
+            TextButton(onClick = { onNavigate("focus") }) { Text(if (active) "View" else "Start") }
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        QuickCard("Study library", "Classes 6–12 + JEE", accent, Modifier.weight(1f)) { onNavigate("Library") }
-        QuickCard("Study tools", "Calculator & music", accent, Modifier.weight(1f)) { onNavigate("Tools") }
+        QuickCard("Study library", "Classes 6–12 + JEE", accent, Modifier.weight(1f)) { onNavigate("subjects") }
+        QuickCard("Study tools", "Calculator & music", accent, Modifier.weight(1f)) { onNavigate("tools") }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        QuickCard("Daily tasks", "Plan today's work", accent, Modifier.weight(1f)) { onNavigate("tasks") }
+        QuickCard("Routine", "Schedule study blocks", accent, Modifier.weight(1f)) { onNavigate("routine") }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        QuickCard("Analytics", "7-day & monthly trends", accent, Modifier.weight(1f)) { onNavigate("analytics") }
+        QuickCard("Morning alarm", "Set repeating alarms", accent, Modifier.weight(1f)) { onNavigate("alarm") }
     }
 }
 
@@ -351,10 +510,8 @@ private fun Dashboard(content: JsonObject, accent: Color, active: Boolean, onNav
 private fun LibraryScreen(
     content: JsonObject,
     selectedClass: Int,
-    selectedSubject: Int,
     onClass: (Int) -> Unit,
-    onSubject: (Int) -> Unit,
-    onChapter: (JsonObject) -> Unit
+    onSubject: (Int) -> Unit
 ) {
     val classes = content.array("classes")
     Text("Study library", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 12.dp))
@@ -365,25 +522,34 @@ private fun LibraryScreen(
         }
     }
     val currentClass = classes.getOrNull(selectedClass)?.asJsonObject
-    val subjects = currentClass?.array("subjects") ?: JsonArray()
-    Text("Subjects", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        subjects.forEachIndexed { index, item ->
-            FilterChip(
-                selected = selectedSubject == index,
-                onClick = { onSubject(index) },
-                label = { Text(item.asJsonObject.string("name")) }
-            )
+    Text("Choose a subject", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+    (currentClass?.array("subjects") ?: JsonArray()).forEachIndexed { index, item ->
+        HubCard(MaterialTheme.colorScheme.primary) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(item.asJsonObject.string("name"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                Button(onClick = { onSubject(index) }) { Text("Chapters") }
+            }
         }
     }
-    val subject = subjects.getOrNull(selectedSubject)?.asJsonObject
-    Text("Chapters", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
-    subject?.string("ncert_book_url")?.takeIf { it.isNotBlank() }?.let { url ->
+}
+
+@Composable
+private fun ChapterListScreen(
+    content: JsonObject,
+    selectedClass: Int,
+    selectedSubject: Int,
+    accent: Color,
+    onChapter: (JsonObject) -> Unit
+) {
+    val klass = content.array("classes").getOrNull(selectedClass)?.asJsonObject
+    val subject = klass?.array("subjects")?.getOrNull(selectedSubject)?.asJsonObject
+    Text(subject?.string("name") ?: "Subject", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
+    subject?.string("ncert_book_url")?.takeIf(String::isNotBlank)?.let { url ->
         OutlinedButton(onClick = { openUrl(url) }, modifier = Modifier.fillMaxWidth()) { Text("Open subject NCERT book") }
     }
     (subject?.array("chapters") ?: JsonArray()).forEach { element ->
         val chapter = element.asJsonObject
-        HubCard(MaterialTheme.colorScheme.primary) {
+        HubCard(accent) {
             Text(chapter.string("title"), fontWeight = FontWeight.SemiBold)
             TextButton(onClick = { onChapter(chapter) }) { Text("Open chapter resources") }
         }
@@ -429,6 +595,464 @@ private fun ToolsScreen(onCalculator: () -> Unit, onMusic: () -> Unit) {
 }
 
 @Composable
+private fun TimerScreen(active: Boolean, onStartStudy: () -> Unit, onStopStudy: () -> Unit) {
+    val context = LocalContext.current
+    var mode by remember { mutableStateOf("normal") }
+    var selectedMinutes by remember { mutableStateOf(25) }
+    var customMinutes by remember { mutableStateOf("45") }
+    var running by remember { mutableStateOf(false) }
+    var phase by remember { mutableStateOf("study") }
+    var secondsRemaining by remember { mutableStateOf(25 * 60) }
+    var timerSessionStarted by remember { mutableStateOf(active) }
+
+    LaunchedEffect(running, secondsRemaining) {
+        if (!running) return@LaunchedEffect
+        delay(1_000)
+        if (secondsRemaining > 1) {
+            secondsRemaining--
+        } else if (mode == "cycle") {
+            if (phase == "study") {
+                phase = "break"
+                if (timerSessionStarted) onStopStudy()
+                timerSessionStarted = false
+                secondsRemaining = 5 * 60
+                timerChime(context)
+            } else {
+                phase = "study"
+                secondsRemaining = 60 * 60
+                onStartStudy()
+                timerSessionStarted = true
+                timerChime(context)
+            }
+        } else {
+            secondsRemaining = 0
+            running = false
+            if (timerSessionStarted) onStopStudy()
+            timerSessionStarted = false
+        }
+    }
+
+    Text("Study timer", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+        FilterChip(selected = mode == "normal", onClick = {
+            if (!running) {
+                mode = "normal"
+                phase = "study"
+                secondsRemaining = selectedMinutes * 60
+            }
+        }, label = { Text("Normal timer") })
+        FilterChip(selected = mode == "cycle", onClick = {
+            if (!running) {
+                mode = "cycle"
+                phase = "study"
+                secondsRemaining = 3600
+            }
+        }, label = { Text("60 min + 5 min") })
+    }
+    if (mode == "normal") {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(25, 45, 60).forEach { minutes ->
+                FilterChip(
+                    selected = selectedMinutes == minutes,
+                    onClick = { if (!running) { selectedMinutes = minutes; secondsRemaining = minutes * 60 } },
+                    label = { Text("${minutes}m") }
+                )
+            }
+        }
+        OutlinedTextField(
+            value = customMinutes,
+            onValueChange = { value -> customMinutes = value.filter(Char::isDigit) },
+            label = { Text("Custom minutes") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth()
+        )
+        TextButton(onClick = {
+            val minutes = customMinutes.toIntOrNull()
+            if (!running && minutes != null && minutes in 1..600) {
+                selectedMinutes = minutes
+                secondsRemaining = minutes * 60
+            }
+        }) { Text("Use custom duration") }
+    }
+    HubCard(MaterialTheme.colorScheme.primary) {
+        Text(if (mode == "cycle") if (phase == "study") "Study block" else "Break" else "Focus countdown", color = MaterialTheme.colorScheme.primary)
+        Text("%02d:%02d".format(Locale.US, secondsRemaining / 60, secondsRemaining % 60), fontSize = 48.sp, fontWeight = FontWeight.Bold)
+        Text(if (active) "FocusShield is active" else "Timer ready", color = Color.LightGray)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                if (running) {
+                    running = false
+                    if (timerSessionStarted) onStopStudy()
+                    timerSessionStarted = false
+                } else {
+                    if (secondsRemaining <= 0) secondsRemaining = if (mode == "cycle") 3600 else selectedMinutes * 60
+                    if (phase == "study" && !timerSessionStarted) {
+                        onStartStudy()
+                        timerSessionStarted = true
+                    }
+                    running = true
+                }
+            }) { Text(if (running) "Pause" else "Start") }
+            OutlinedButton(onClick = {
+                running = false
+                if (timerSessionStarted) onStopStudy()
+                timerSessionStarted = false
+                phase = "study"
+                secondsRemaining = if (mode == "cycle") 3600 else selectedMinutes * 60
+            }) { Text("Reset") }
+        }
+    }
+    Text("Cycle mode repeats 60 minutes of study followed by a gentle 5-minute break.", color = Color.LightGray)
+}
+
+private fun timerChime(context: Context) {
+    val tone = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 65)
+    tone.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 350)
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ tone.release() }, 500)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = android.app.NotificationChannel("study_timer", "Study timer", NotificationManager.IMPORTANCE_DEFAULT)
+        manager.createNotificationChannel(channel)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val notification = android.app.Notification.Builder(context, "study_timer")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("Study timer")
+            .setContentText("Study/break phase changed.")
+            .build()
+        manager.notify(6201, notification)
+    }
+}
+
+@Composable
+private fun TasksScreen(tasks: JsonArray, onTasksChanged: (JsonArray) -> Unit) {
+    val context = LocalContext.current
+    var draft by remember { mutableStateOf("") }
+    val currentTasks = remember(todayTasksKey()) { mutableStateListOf<JsonObject>().also { list ->
+        tasks.forEach { list.add(it.asJsonObject.deepCopy()) }
+    } }
+    val sorted = currentTasks.sortedBy { it.get("done")?.asBoolean == true }
+    Text("Today's tasks", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(draft, { draft = it }, label = { Text("Add a study task") }, modifier = Modifier.weight(1f))
+        TextButton(onClick = {
+            if (draft.isNotBlank()) {
+                val added = JsonObject().apply {
+                    addProperty("id", System.nanoTime())
+                    addProperty("title", draft.trim())
+                    addProperty("done", false)
+                }
+                currentTasks.add(added)
+                onTasksChanged(JsonArray().also { array -> currentTasks.forEach(array::add) })
+                draft = ""
+            }
+        }) { Text("Add") }
+    }
+    sorted.forEach { item ->
+        val task = item.asJsonObject
+        val done = task.get("done")?.asBoolean == true
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Checkbox(checked = done, onCheckedChange = { checked ->
+                val current = currentTasks.firstOrNull { it.get("id")?.asLong == task.get("id")?.asLong }
+                current?.addProperty("done", checked)
+                if (checked && !done) StudyPersistence.incrementCompletedTasks(context)
+                onTasksChanged(JsonArray().also { array -> currentTasks.forEach(array::add) })
+            })
+            Text(
+                task.string("title"),
+                color = if (done) Color.Gray else MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (done) TextDecoration.LineThrough else null,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = {
+                val removeIndex = currentTasks.indexOfFirst { it.get("id")?.asLong == task.get("id")?.asLong }
+                if (removeIndex >= 0) currentTasks.removeAt(removeIndex)
+                onTasksChanged(JsonArray().also { array -> currentTasks.forEach(array::add) })
+            }) { Text("Delete") }
+        }
+    }
+    if (currentTasks.isEmpty()) Text("Add today's first task above.", color = Color.LightGray, modifier = Modifier.padding(top = 12.dp))
+}
+
+@Composable
+private fun AnalyticsScreen(stats: Map<LocalDate, DayStats>) {
+    val today = LocalDate.now()
+    val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
+    val values = days.map { stats[it]?.seconds ?: 0L }
+    val totalSeconds = stats.values.sumOf { it.seconds }
+    val distractions = stats.values.sumOf { it.distractions }
+    val sessions = stats.values.sumOf { it.sessions }
+    val streak = generateSequence(today) { it.minusDays(1) }.takeWhile { (stats[it]?.seconds ?: 0) > 0 }.count()
+    val productivity = ((values.sum() / 3600.0 / 4.0) * 100).toInt().coerceIn(0, 100)
+    val chartColor = MaterialTheme.colorScheme.primary
+    Text("Analytics", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp))
+    HubCard(MaterialTheme.colorScheme.primary) {
+        Text("Last 7 days · study hours", fontWeight = FontWeight.Bold)
+        Canvas(Modifier.fillMaxWidth().height(150.dp).padding(top = 12.dp)) {
+            val max = (values.maxOrNull() ?: 0L).coerceAtLeast(3600L).toFloat()
+            val gap = size.width / (days.size * 2f)
+            days.forEachIndexed { index, date ->
+                val barHeight = size.height * (values[index].toFloat() / max)
+                val left = gap / 2 + index * gap * 2
+                drawRect(
+                    color = chartColor,
+                    topLeft = androidx.compose.ui.geometry.Offset(left, size.height - barHeight),
+                    size = androidx.compose.ui.geometry.Size(gap, barHeight)
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            days.forEach { Text(it.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), fontSize = 10.sp) }
+        }
+    }
+    Text("Key metrics", fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+    HubCard(MaterialTheme.colorScheme.primary) {
+        Text("Total study · ${totalSeconds / 3600}h ${(totalSeconds % 3600) / 60}m")
+        Text("Completed sessions · $sessions")
+        Text("Distractions blocked · $distractions")
+        Text("Current daily streak · $streak days")
+        Text("Productivity score · $productivity%")
+    }
+    Text("Monthly study pattern", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
+    val monthDays = (1..today.lengthOfMonth()).map { today.withDayOfMonth(it) }
+    monthDays.chunked(7).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            row.forEach { date ->
+                val hours = (stats[date]?.seconds ?: 0L) / 3600f
+                val shade = when {
+                    hours >= 4 -> Color(0xFF00E5A8)
+                    hours >= 2 -> Color(0xFF00A47A)
+                    hours > 0 -> Color(0xFF386B5D)
+                    else -> Color(0xFF25272D)
+                }
+                Text(
+                    date.dayOfMonth.toString(),
+                    modifier = Modifier.weight(1f).background(shade, RoundedCornerShape(6.dp)).padding(8.dp),
+                    fontSize = 11.sp
+                )
+            }
+            repeat(7 - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun RoutineScreen() {
+    val context = LocalContext.current
+    val routines = remember { mutableStateListOf<JsonObject>().also { list -> StudyPersistence.readArray(context, StudySchedulers.ROUTINES_KEY).forEach { list.add(it.asJsonObject.deepCopy()) } } }
+    var subject by remember { mutableStateOf("") }
+    var startMinute by remember { mutableStateOf(9 * 60) }
+    var endMinute by remember { mutableStateOf(10 * 60) }
+    val selectedDays = remember { mutableStateListOf(2, 3, 4, 5, 6) }
+    Text("Daily study routine", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp))
+    if (!StudyPersistence.notificationPolicyGranted(context)) {
+        OutlinedButton(onClick = { StudyPersistence.requestNotificationPolicy(context) }) {
+            Text("Allow automatic Do Not Disturb")
+        }
+    }
+    if (!StudyPersistence.canScheduleExact(context)) {
+        Button(onClick = { StudyPersistence.requestExactAlarm(context) }) { Text("Allow exact alarms") }
+    }
+    OutlinedTextField(subject, { subject = it }, label = { Text("Subject or block label") }, modifier = Modifier.fillMaxWidth())
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { pickTime(context, startMinute) { startMinute = it } }) { Text("Start ${formatMinute(startMinute)}") }
+        OutlinedButton(onClick = { pickTime(context, endMinute) { endMinute = it } }) { Text("End ${formatMinute(endMinute)}") }
+    }
+    RepeatDayPicker(selectedDays)
+    Button(onClick = {
+        if (subject.isNotBlank() && endMinute > startMinute && selectedDays.isNotEmpty()) {
+            val routine = JsonObject().apply {
+                addProperty("id", System.nanoTime().toInt())
+                addProperty("subject", subject.trim())
+                addProperty("startMinute", startMinute)
+                addProperty("endMinute", endMinute)
+                addProperty("enabled", true)
+                add("days", JsonArray().also { array -> selectedDays.forEach(array::add) })
+            }
+            routines.add(routine)
+            saveSchedules(context, StudySchedulers.ROUTINES_KEY, routines)
+            StudySchedulers.scheduleRoutine(context, routine)
+            subject = ""
+        }
+    }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text("Add routine") }
+    routines.forEachIndexed { index, routine ->
+        ScheduleCard(
+            title = routine.string("subject"),
+            subtitle = "${formatMinute(routine.get("startMinute").asInt)}–${formatMinute(routine.get("endMinute").asInt)} · ${daysLabel(routine)}",
+            enabled = routine.get("enabled")?.asBoolean == true,
+            onToggle = { enabled ->
+                routine.addProperty("enabled", enabled)
+                if (enabled) StudySchedulers.scheduleRoutine(context, routine)
+                else {
+                    val id = routine.get("id").asInt
+                    StudySchedulers.cancel(context, id, StudySchedulers.TYPE_START, StudySchedulers.ACTION_ROUTINE)
+                    StudySchedulers.cancel(context, id, StudySchedulers.TYPE_END, StudySchedulers.ACTION_ROUTINE)
+                    StudySchedulers.deactivateRoutine(context, id)
+                }
+                routines[index] = routine.deepCopy()
+                saveSchedules(context, StudySchedulers.ROUTINES_KEY, routines)
+            },
+            onDelete = {
+                StudySchedulers.cancel(context, routine.get("id").asInt, StudySchedulers.TYPE_START, StudySchedulers.ACTION_ROUTINE)
+                StudySchedulers.cancel(context, routine.get("id").asInt, StudySchedulers.TYPE_END, StudySchedulers.ACTION_ROUTINE)
+                StudySchedulers.deactivateRoutine(context, routine.get("id").asInt)
+                routines.remove(routine)
+                saveSchedules(context, StudySchedulers.ROUTINES_KEY, routines)
+            }
+        )
+    }
+}
+
+@Composable
+private fun MorningAlarmScreen() {
+    val context = LocalContext.current
+    val alarms = remember { mutableStateListOf<JsonObject>().also { list -> StudyPersistence.readArray(context, StudySchedulers.ALARMS_KEY).forEach { list.add(it.asJsonObject.deepCopy()) } } }
+    var label by remember { mutableStateOf("Wake up") }
+    var minute by remember { mutableStateOf(7 * 60) }
+    var editingId by remember { mutableStateOf<Int?>(null) }
+    val selectedDays = remember { mutableStateListOf(2, 3, 4, 5, 6, 7, 1) }
+    Text("Morning alarms", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp))
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) {
+        Button(onClick = {
+            (context as? Activity)?.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 502)
+        }) { Text("Allow alarm notifications") }
+    }
+    if (Build.VERSION.SDK_INT >= 34 &&
+        !(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canUseFullScreenIntent()
+    ) {
+        Button(onClick = {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+                    .setData(Uri.parse("package:${context.packageName}"))
+            )
+        }) { Text("Allow full-screen alarm alerts") }
+    }
+    if (!StudyPersistence.canScheduleExact(context)) {
+        Button(onClick = { StudyPersistence.requestExactAlarm(context) }) { Text("Allow exact alarms") }
+    }
+    OutlinedTextField(label, { label = it }, label = { Text("Alarm label") }, modifier = Modifier.fillMaxWidth())
+    OutlinedButton(onClick = { pickTime(context, minute) { minute = it } }) { Text("Choose time · ${formatMinute(minute)}") }
+    RepeatDayPicker(selectedDays)
+    Button(onClick = {
+        if (label.isNotBlank() && selectedDays.isNotEmpty()) {
+            val existing = editingId?.let { id -> alarms.firstOrNull { it.get("id")?.asInt == id } }
+            val alarm = (existing ?: JsonObject()).apply {
+                addProperty("id", editingId ?: System.nanoTime().toInt())
+                addProperty("label", label.trim())
+                addProperty("minute", minute)
+                addProperty("enabled", true)
+                add("days", JsonArray().also { array -> selectedDays.forEach(array::add) })
+            }
+            if (existing == null) alarms.add(alarm)
+            else StudySchedulers.cancel(context, alarm.get("id").asInt, StudySchedulers.TYPE_ALARM, StudySchedulers.ACTION_MORNING)
+            editingId = null
+            saveSchedules(context, StudySchedulers.ALARMS_KEY, alarms)
+            StudySchedulers.scheduleMorningAlarm(context, alarm)
+            label = "Wake up"
+        }
+    }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(if (editingId == null) "Add alarm" else "Save alarm") }
+    alarms.forEachIndexed { index, alarm ->
+        ScheduleCard(
+            title = alarm.string("label"),
+            subtitle = "${formatMinute(alarm.get("minute").asInt)} · ${daysLabel(alarm)}",
+            enabled = alarm.get("enabled")?.asBoolean == true,
+            onEdit = {
+                editingId = alarm.get("id").asInt
+                label = alarm.string("label")
+                minute = alarm.get("minute").asInt
+                selectedDays.clear()
+                alarm.getAsJsonArray("days")?.forEach { selectedDays.add(it.asInt) }
+            },
+            onToggle = { enabled ->
+                alarm.addProperty("enabled", enabled)
+                if (enabled) StudySchedulers.scheduleMorningAlarm(context, alarm)
+                else StudySchedulers.cancel(context, alarm.get("id").asInt, StudySchedulers.TYPE_ALARM, StudySchedulers.ACTION_MORNING)
+                alarms[index] = alarm.deepCopy()
+                saveSchedules(context, StudySchedulers.ALARMS_KEY, alarms)
+            },
+            onDelete = {
+                StudySchedulers.cancel(context, alarm.get("id").asInt, StudySchedulers.TYPE_ALARM, StudySchedulers.ACTION_MORNING)
+                alarms.remove(alarm)
+                if (editingId == alarm.get("id").asInt) {
+                    editingId = null
+                    label = "Wake up"
+                }
+                saveSchedules(context, StudySchedulers.ALARMS_KEY, alarms)
+            }
+        )
+    }
+}
+
+@Composable
+private fun RepeatDayPicker(days: MutableList<Int>) {
+    val entries = listOf(2 to "M", 3 to "T", 4 to "W", 5 to "T", 6 to "F", 7 to "S", 1 to "S")
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        entries.forEach { (day, label) ->
+            FilterChip(selected = day in days, onClick = {
+                if (day in days) days.remove(day) else days.add(day)
+            }, label = { Text(label) })
+        }
+    }
+}
+
+@Composable
+private fun ScheduleCard(
+    title: String,
+    subtitle: String,
+    enabled: Boolean,
+    onEdit: () -> Unit = {},
+    onToggle: (Boolean) -> Unit,
+    onDelete: () -> Unit
+) {
+    HubCard(MaterialTheme.colorScheme.primary) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = Color.LightGray)
+            }
+            TextButton(onClick = onEdit) { Text("Edit") }
+            Switch(checked = enabled, onCheckedChange = onToggle)
+            TextButton(onClick = onDelete) { Text("Delete") }
+        }
+    }
+}
+
+private fun pickTime(context: Context, currentMinute: Int, onSelected: (Int) -> Unit) {
+    TimePickerDialog(
+        context,
+        { _, hour, minute -> onSelected(hour * 60 + minute) },
+        currentMinute / 60,
+        currentMinute % 60,
+        false
+    ).show()
+}
+
+private fun formatMinute(value: Int): String = "%02d:%02d".format(Locale.US, value / 60, value % 60)
+
+private fun saveSchedules(context: Context, key: String, entries: List<JsonObject>) {
+    StudyPersistence.writeArray(context, key, JsonArray().also { array -> entries.forEach { array.add(it) } })
+}
+
+private fun daysLabel(entry: JsonObject): String =
+    entry.getAsJsonArray("days")?.joinToString("") {
+        when (it.asInt) {
+            1 -> "S"
+            2 -> "M"
+            3 -> "T"
+            4 -> "W"
+            5 -> "T"
+            6 -> "F"
+            7 -> "S"
+            else -> ""
+        }
+    } ?: ""
+
+private fun todayTasksKey(): String = "tasks_${LocalDate.now()}"
+
+@Composable
 private fun MusicScreen(content: JsonObject) {
     Text("Study music", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 10.dp))
     content.array("study_music").forEach { item ->
@@ -447,22 +1071,34 @@ private fun MusicScreen(content: JsonObject) {
 @Composable
 private fun CalculatorScreen() {
     var expression by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf("") }
+    val result = remember(expression) {
+        if (expression.isBlank()) "" else runCatching {
+            val value = CalculatorEngine(expression).evaluate()
+            if (value % 1.0 == 0.0) value.toLong().toString()
+            else "%.8f".format(Locale.US, value).trimEnd('0').trimEnd('.')
+        }.getOrElse { "Error" }
+    }
     Text("Scientific calculator", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 12.dp))
-    OutlinedTextField(expression, { expression = it }, label = { Text("Expression (angles in degrees)") }, modifier = Modifier.fillMaxWidth())
-    Text(result, color = MaterialTheme.colorScheme.primary, fontSize = 20.sp, modifier = Modifier.padding(vertical = 12.dp))
-    val keys = listOf("7", "8", "9", "/", "sin(", "4", "5", "6", "*", "cos(", "1", "2", "3", "-", "tan(", "0", ".", "(", ")", "+", "sqrt(", "^", "log(", "⌫", "=")
+    OutlinedTextField(expression, { expression = it }, label = { Text("Expression · trig uses degrees") }, modifier = Modifier.fillMaxWidth())
+    Text(if (result.isBlank()) " " else "Preview: $result", color = MaterialTheme.colorScheme.primary, fontSize = 20.sp, modifier = Modifier.padding(vertical = 12.dp))
+    val keys = listOf(
+        "AC", "⌫", "(", ")", "%",
+        "7", "8", "9", "/", "^",
+        "4", "5", "6", "*", "sqrt(",
+        "1", "2", "3", "-", "π",
+        "0", ".", "+", "sin(", "cos(",
+        "tan(", "log(", "ln(", "=", ""
+    )
     keys.chunked(5).forEach { row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             row.forEach { key ->
                 OutlinedButton(
                     onClick = {
                         when (key) {
-                            "=" -> result = runCatching {
-                                val value = CalculatorEngine(expression).evaluate()
-                                if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
-                            }.getOrElse { "Error: ${it.message}" }
+                            "=" -> if (result.isNotBlank() && result != "Error") expression = result
                             "⌫" -> expression = expression.dropLast(1)
+                            "AC" -> expression = ""
+                            "" -> Unit
                             else -> expression += key
                         }
                     },
@@ -478,12 +1114,14 @@ private fun CalculatorScreen() {
 private fun FocusScreen(
     content: JsonObject,
     active: Boolean,
+    strictMode: Boolean,
+    dndGranted: Boolean,
     onStart: () -> Unit,
     onStop: () -> Unit,
-    onSettingChange: (String, Boolean) -> Unit,
+    onStrictModeChange: (Boolean) -> Unit,
+    onDndPermission: () -> Unit,
     onAccessibility: () -> Unit
 ) {
-    val focus = content.getAsJsonObject("app_config")?.getAsJsonObject("focus_shield")
     Text("FocusShield", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
     HubCard(MaterialTheme.colorScheme.primary) {
         Text(if (active) "Study session is active" else "Start a focused study session", fontWeight = FontWeight.Bold)
@@ -499,25 +1137,27 @@ private fun FocusScreen(
         Icon(Icons.Default.Shield, contentDescription = null)
         Text("  Open Accessibility settings")
     }
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Strict Mode", fontWeight = FontWeight.Bold)
+            Text("Stopping a session requires solving 10 math problems.", color = Color.LightGray, fontSize = 12.sp)
+        }
+        Switch(checked = strictMode, onCheckedChange = onStrictModeChange)
+    }
+    if (!dndGranted) {
+        OutlinedButton(onClick = onDndPermission, modifier = Modifier.fillMaxWidth()) {
+            Text("Grant access for automatic Do Not Disturb")
+        }
+    } else {
+        Text("Automatic DND access granted", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+    }
     Text(
         "Enable FocusShield in Accessibility settings so Android can detect blocked apps.",
         color = Color.Gray,
         fontSize = 12.sp,
         modifier = Modifier.padding(top = 6.dp)
     )
-    Text("Session protections", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp))
-    listOf(
-        "block_yt_shorts" to "Block YouTube Shorts",
-        "block_instagram_reels" to "Block Instagram Reels"
-    ).forEach { (key, label) ->
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f))
-            Switch(
-                checked = focus?.get(key)?.asBoolean ?: (key != "allow_yt_search"),
-                onCheckedChange = { onSettingChange(key, it) }
-            )
-        }
-    }
+    Text("Shorts, Reels and blocked-app protection automatically activate during study sessions and scheduled routines.", color = Color.LightGray, modifier = Modifier.padding(top = 10.dp))
 }
 
 @Composable
@@ -763,39 +1403,49 @@ private fun ChapterEditor(chapter: JsonObject, onSave: (JsonObject) -> Unit, onD
 }
 
 @Composable
-private fun MathChallengeDialog(
-    problems: List<MathProblem>,
+private fun MathUnlockDialog(
+    problem: MathProblem?,
+    index: Int,
+    answer: String,
+    error: String,
+    onAnswer: (String) -> Unit,
     onCancel: () -> Unit,
-    onSuccess: () -> Unit
+    onSubmit: () -> Unit
 ) {
-    val answers = remember(problems) { mutableStateListOf(*List(problems.size) { "" }.toTypedArray()) }
-    var error by remember(problems) { mutableStateOf("") }
-    Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
+        )
+    ) {
         Column(
-            Modifier.fillMaxSize().background(Color(0xFF050509)).verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.fillMaxSize().background(Color(0xFF050509)).padding(24.dp),
+            verticalArrangement = Arrangement.Center
         ) {
             Text("Strict unlock", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("Solve all 10 problems", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("Problem ${index + 1} / 10", fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
             Text("Every answer must be correct before this change can be unlocked.", color = Color.LightGray)
-            problems.forEachIndexed { index, problem ->
-                Text("${index + 1}. ${problem.prompt}", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
-                OutlinedTextField(
-                    value = answers[index],
-                    onValueChange = { answers[index] = it },
-                    label = { Text("Answer") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            LinearProgressIndicator(
+                progress = ((index + 1) / 10f).coerceIn(0f, 1f),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp)
+            )
+            Text(problem?.prompt.orEmpty(), fontWeight = FontWeight.Medium, fontSize = 18.sp)
+            OutlinedTextField(
+                value = answer,
+                onValueChange = onAnswer,
+                label = { Text("Answer") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+            )
             if (error.isNotBlank()) Text(error, color = Color(0xFFFF6B6B))
-            Button(onClick = {
-                if (problems.indices.all { MathChallenge.isCorrect(answers[it], problems[it].answer) }) onSuccess()
-                else error = "Some answers are missing or incorrect. Try again."
-            }, modifier = Modifier.fillMaxWidth()) { Text("Verify all answers") }
+            Button(onClick = onSubmit, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                Text(if (index == 9) "Verify and unlock" else "Check answer")
+            }
             TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Cancel and keep the current state")
+                Text("Cancel · keep FocusShield unchanged")
             }
         }
     }
@@ -857,7 +1507,7 @@ private fun JsonObject.array(key: String): JsonArray =
 
 private fun JsonArray.getOrNull(index: Int) = if (index in 0 until size()) get(index) else null
 
-private fun syncFocusConfig(content: JsonObject, prefs: android.content.SharedPreferences) {
+internal fun syncFocusConfig(content: JsonObject, prefs: android.content.SharedPreferences) {
     val config = content.getAsJsonObject("app_config")?.getAsJsonObject("focus_shield") ?: return
     val blocked = config.array("default_blocked_apps").mapNotNull { runCatching { it.asString }.getOrNull() }.toSet()
     prefs.edit()

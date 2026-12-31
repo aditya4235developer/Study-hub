@@ -10,7 +10,7 @@ class FocusShieldAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
         val prefs = getSharedPreferences("focusshield", MODE_PRIVATE)
-        if (!prefs.getBoolean("session_active", false)) return
+        if (!prefs.getBoolean("session_active", false) && !prefs.getBoolean("routine_active", false)) return
 
         val packageName = event.packageName?.toString() ?: return
         val blockedApps = prefs.getStringSet("blocked_apps", DEFAULT_BLOCKED_APPS)?.toSet()
@@ -22,6 +22,7 @@ class FocusShieldAccessibilityService : AccessibilityService() {
             if (prefs.getBoolean("block_yt_shorts", true) && isShortsNode(event.source, event.eventType)) {
                 lastActionAt = now
                 performGlobalAction(GLOBAL_ACTION_BACK)
+                StudyPersistence.incrementDistractions(this)
             }
             return
         }
@@ -30,6 +31,7 @@ class FocusShieldAccessibilityService : AccessibilityService() {
             if (prefs.getBoolean("block_instagram_reels", true) && isReelsNode(event.source)) {
                 lastActionAt = now
                 performGlobalAction(GLOBAL_ACTION_HOME)
+                StudyPersistence.incrementDistractions(this)
                 return
             }
         }
@@ -37,6 +39,7 @@ class FocusShieldAccessibilityService : AccessibilityService() {
         if (packageName in blockedApps) {
             lastActionAt = now
             performGlobalAction(GLOBAL_ACTION_HOME)
+            StudyPersistence.incrementDistractions(this)
         }
     }
 

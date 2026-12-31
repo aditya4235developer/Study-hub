@@ -11,89 +11,137 @@ class CalculatorEngine(private val source: String) {
     private var position = 0
 
     fun evaluate(): Double {
-        val value = expression()
-        skipSpaces()
-        require(position == source.length) { "Unexpected input" }
-        require(value.isFinite()) { "Result is not finite" }
-        return value
+        require(source.isNotBlank()) { "Empty expression" }
+        val result = expression()
+        spaces()
+        require(position == source.length) { "Invalid expression" }
+        require(result.isFinite()) { "Invalid result" }
+        return result
     }
 
     private fun expression(): Double {
-        var value = term()
+        var result = term()
         while (true) {
-            skipSpaces()
-            value = when {
-                take('+') -> value + term()
-                take('-') -> value - term()
-                else -> return value
+            spaces()
+            result = when {
+                take('+') -> result + term()
+                take('-') -> result - term()
+                else -> return result
             }
         }
     }
 
     private fun term(): Double {
-        var value = power()
+        var result = signedPower()
         while (true) {
-            skipSpaces()
-            value = when {
-                take('*') -> value * power()
-                take('/') -> value / power().also { require(it != 0.0) { "Cannot divide by zero" } }
-                else -> return value
+            spaces()
+            result = when {
+                take('*') -> result * signedPower()
+                take('/') -> {
+                    val divisor = signedPower()
+                    require(divisor != 0.0) { "Division by zero" }
+                    result / divisor
+                }
+                startsPrimary() -> result * signedPower()
+                else -> return result
             }
         }
     }
 
-    private fun power(): Double {
-        val base = unary()
-        skipSpaces()
-        return if (take('^')) base.pow(power()) else base
+    private fun signedPower(): Double {
+        spaces()
+        if (take('+')) return signedPower()
+        if (take('-')) return -signedPower()
+        return power()
     }
 
-    private fun unary(): Double {
-        skipSpaces()
-        return when {
-            take('+') -> unary()
-            take('-') -> -unary()
-            else -> primary()
+    private fun power(): Double {
+        val base = postfix()
+        spaces()
+        return if (take('^')) base.pow(signedPower()) else base
+    }
+
+    private fun postfix(): Double {
+        var result = primary()
+        while (true) {
+            spaces()
+            result = when {
+                take('%') -> result / 100.0
+                take('!') -> factorial(result)
+                else -> return result
+            }
         }
     }
 
     private fun primary(): Double {
-        skipSpaces()
+        spaces()
         if (take('(')) {
             val value = expression()
-            skipSpaces()
+            spaces()
             require(take(')')) { "Missing closing parenthesis" }
             return value
         }
-        if (position < source.length && source[position].isLetter()) {
+        if (position >= source.length) error("Expected a number")
+        if (source[position] == 'π' || source[position] == 'p' || source[position] == 'P') {
+            if (source[position] == 'π') {
+                position++
+                return Math.PI
+            }
+        }
+        if (source[position].isLetter()) {
             val start = position
             while (position < source.length && source[position].isLetter()) position++
-            val function = source.substring(start, position).lowercase()
-            skipSpaces()
-            val argument = if (take('(')) {
-                val result = expression()
-                skipSpaces()
-                require(take(')')) { "Missing closing parenthesis" }
-                result
-            } else number()
-            return when (function) {
+            val name = source.substring(start, position).lowercase()
+            if (name == "pi") return Math.PI
+            spaces()
+            require(take('(')) { "Use $name(expression)" }
+            val argument = expression()
+            spaces()
+            require(take(')')) { "Missing closing parenthesis" }
+            return when (name) {
+                "sqrt" -> sqrt(argument).also { require(!it.isNaN()) { "Invalid square root" } }
                 "sin" -> sin(Math.toRadians(argument))
                 "cos" -> cos(Math.toRadians(argument))
                 "tan" -> tan(Math.toRadians(argument))
-                "log" -> ln(argument) / ln(10.0)
-                "sqrt" -> sqrt(argument).also { require(!it.isNaN()) { "Invalid square root" } }
-                else -> error("Unknown function: $function")
+                "log" -> (ln(argument) / ln(10.0)).also { require(it.isFinite()) { "Invalid logarithm" } }
+                "ln" -> ln(argument).also { require(it.isFinite()) { "Invalid logarithm" } }
+                else -> error("Unknown function")
             }
         }
         return number()
     }
 
     private fun number(): Double {
-        skipSpaces()
+        spaces()
         val start = position
-        while (position < source.length && (source[position].isDigit() || source[position] == '.')) position++
-        require(position > start) { "Enter a number or expression" }
-        return source.substring(start, position).toDoubleOrNull() ?: error("Invalid number")
+        var hasDigit = false
+        while (position < source.length && source[position].isDigit()) {
+            position++
+            hasDigit = true
+        }
+        if (position < source.length && source[position] == '.') {
+            position++
+            while (position < source.length && source[position].isDigit()) {
+                position++
+                hasDigit = true
+            }
+        }
+        require(hasDigit) { "Expected a number" }
+        return source.substring(start, position).toDouble()
+    }
+
+    private fun factorial(value: Double): Double {
+        require(value >= 0 && value <= 170 && value % 1.0 == 0.0) { "Factorial needs an integer from 0 to 170" }
+        var result = 1.0
+        for (factor in 2..value.toInt()) result *= factor
+        return result
+    }
+
+    private fun startsPrimary(): Boolean {
+        spaces()
+        return position < source.length &&
+            (source[position].isDigit() || source[position] == '.' || source[position] == '(' ||
+                source[position] == 'π' || source[position].isLetter())
     }
 
     private fun take(char: Char): Boolean {
@@ -104,8 +152,7 @@ class CalculatorEngine(private val source: String) {
         return false
     }
 
-    private fun skipSpaces() {
+    private fun spaces() {
         while (position < source.length && source[position].isWhitespace()) position++
     }
-
 }

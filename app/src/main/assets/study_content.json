@@ -15,7 +15,8 @@
         "com.facebook.katana",
         "com.snapchat.android",
         "com.zhiliaoapp.musically"
-      ]
+      ],
+      "strict_mode": true
     }
   },
   "daily_quotes": [
@@ -58,6 +59,34 @@
       "name": "Class 6",
       "math_lock_level": "basic_arithmetic",
       "subjects": [
+        {
+          "name": "Hindi",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 6 Hindi NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+Hindi+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
+        {
+          "name": "English",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 6 English NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+English+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
         {
           "name": "Mathematics",
           "ncert_book_url": "https://ncert.nic.in/textbook.php?femh1=0-12",
@@ -106,7 +135,7 @@
           ]
         },
         {
-          "name": "Social Science & English",
+          "name": "Social Science",
           "ncert_book_url": "https://ncert.nic.in/textbook.php",
           "chapters": [
             {
@@ -125,6 +154,34 @@
       "name": "Class 7",
       "math_lock_level": "basic_arithmetic",
       "subjects": [
+        {
+          "name": "Hindi",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 7 Hindi NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+Hindi+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
+        {
+          "name": "English",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 7 English NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+English+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
         {
           "name": "Mathematics",
           "ncert_book_url": "https://ncert.nic.in/textbook.php?gemh1=0-13",
@@ -171,6 +228,20 @@
               "formula_url": "https://ncert.nic.in/exemplar-problems.php"
             }
           ]
+        },
+        {
+          "name": "Social Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 7 Social Science NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+Social+Science+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
         }
       ]
     },
@@ -179,6 +250,34 @@
       "name": "Class 8",
       "math_lock_level": "pre_algebra",
       "subjects": [
+        {
+          "name": "Hindi",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 8 Hindi NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+Hindi+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
+        {
+          "name": "English",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 8 English NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+English+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
         {
           "name": "Mathematics",
           "ncert_book_url": "https://ncert.nic.in/textbook.php?hemh1=0-13",
@@ -225,6 +324,20 @@
               "formula_url": "https://ncert.nic.in/exemplar-problems.php"
             }
           ]
+        },
+        {
+          "name": "Social Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 8 Social Science NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+Social+Science+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
         }
       ]
     },
@@ -233,6 +346,34 @@
       "name": "Class 9 (Foundation)",
       "math_lock_level": "algebra_equations",
       "subjects": [
+        {
+          "name": "Hindi",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 9 Hindi NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+Hindi+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
+        {
+          "name": "English",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 9 English NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+English+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
         {
           "name": "Mathematics",
           "ncert_book_url": "https://ncert.nic.in/textbook.php?iemh1=0-12",
@@ -261,7 +402,7 @@
           ]
         },
         {
-          "name": "Science (Physics, Chem, Bio)",
+          "name": "Science",
           "ncert_book_url": "https://ncert.nic.in/textbook.php?iesc1=0-12",
           "chapters": [
             {
@@ -286,6 +427,48 @@
               "formula_url": "https://ncert.nic.in/exemplar-problems.php"
             }
           ]
+        },
+        {
+          "name": "Social Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 9 Social Science NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+Social+Science+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
+        {
+          "name": "Advanced Science (Class 9)",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Advanced Science Foundation",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+advanced+science+foundation",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": ""
+            }
+          ]
+        },
+        {
+          "name": "Advanced Mathematics (Class 9)",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Advanced Mathematics Foundation",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+advanced+mathematics+foundation",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": ""
+            }
+          ]
         }
       ]
     },
@@ -294,6 +477,34 @@
       "name": "Class 10 (Boards + Foundation)",
       "math_lock_level": "algebra_equations",
       "subjects": [
+        {
+          "name": "Hindi",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 10 Hindi NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+Hindi+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
+        {
+          "name": "English",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 10 English NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+English+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
+            }
+          ]
+        },
         {
           "name": "Mathematics",
           "ncert_book_url": "https://ncert.nic.in/textbook.php?jemh1=0-14",
@@ -351,6 +562,20 @@
               "mindmap_url": "https://diksha.gov.in/",
               "formula_url": "https://ncert.nic.in/exemplar-problems.php",
               "pyq_url": "https://www.youtube.com/results?search_query=class+10+biology+pyqs"
+            }
+          ]
+        },
+        {
+          "name": "Social Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Class 10 Social Science NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+Social+Science+NCERT",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "",
+              "pyq_url": ""
             }
           ]
         }
