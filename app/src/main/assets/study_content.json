@@ -1,0 +1,642 @@
+{
+  "app_config": {
+    "app_name": "FocusShield Study Hub",
+    "version": "1.0",
+    "admin_email": "ranjanaditya3582@gmail.com",
+    "default_theme": "AMOLED",
+    "announcement": "Welcome! Study session start karne se pehle FocusShield ON karein. Bina distraction ke padhein!",
+    "focus_shield": {
+      "block_yt_shorts": true,
+      "allow_yt_search": true,
+      "block_instagram_reels": true,
+      "unlock_math_problems_count": 10,
+      "default_blocked_apps": [
+        "com.instagram.android",
+        "com.facebook.katana",
+        "com.snapchat.android",
+        "com.zhiliaoapp.musically"
+      ]
+    }
+  },
+  "daily_quotes": [
+    "Consistency beats intensity. Roz 4 ghante bina distraction ke padhna game badal deta hai.",
+    "Shorts aur Reels 1 minute lete hain, par tumhara 1 ghanta focus tod dete hain.",
+    "Discipline is choosing between what you want now and what you want most.",
+    "Har mushkil chapter sirf tab tak mushkil hai jab tak uske 10 questions solve nahi kiye.",
+    "IIT ya Top Rank unko milti hai jo roz apna target poora karte hain."
+  ],
+  "study_music": [
+    {
+      "title": "Deep Focus Lo-Fi Beats",
+      "category": "Focus",
+      "url": "https://www.youtube.com/results?search_query=lofi+study+music+deep+focus+no+lyrics"
+    },
+    {
+      "title": "40Hz Gamma Waves (Memory & Concentration)",
+      "category": "Brainwave",
+      "url": "https://www.youtube.com/results?search_query=40hz+gamma+waves+study+focus"
+    },
+    {
+      "title": "Rain & Brown Noise (Block Background Sound)",
+      "category": "Ambient",
+      "url": "https://www.youtube.com/results?search_query=brown+noise+rain+for+studying"
+    },
+    {
+      "title": "Classical Instrumental Study Music",
+      "category": "Instrumental",
+      "url": "https://www.youtube.com/results?search_query=indian+classical+instrumental+study+music"
+    },
+    {
+      "title": "High Energy Study Motivation",
+      "category": "Motivation",
+      "url": "https://www.youtube.com/results?search_query=study+motivation+instrumental+epic+music"
+    }
+  ],
+  "classes": [
+    {
+      "id": "class_6",
+      "name": "Class 6",
+      "math_lock_level": "basic_arithmetic",
+      "subjects": [
+        {
+          "name": "Mathematics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?femh1=0-12",
+          "chapters": [
+            {
+              "title": "Knowing Our Numbers & Whole Numbers",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+maths+knowing+our+numbers+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?femh1=1-12",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+6+maths+mind+map+revision",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Fractions, Decimals & Basic Geometry",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+maths+fractions+decimals+full+chapter",
+              "pdf_url": "https://ncert.nic.in/textbook.php?femh1=7-12",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Mensuration, Algebra & Ratio-Proportion",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+maths+algebra+mensuration+ncert",
+              "pdf_url": "https://ncert.nic.in/textbook.php?femh1=10-12",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        },
+        {
+          "name": "Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?fesc1=0-11",
+          "chapters": [
+            {
+              "title": "Components of Food & Sorting Materials",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+science+components+of+food+ncert",
+              "pdf_url": "https://ncert.nic.in/textbook.php?fesc1=1-11",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Motion, Light, Shadows & Electricity",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+science+light+shadows+electricity+ncert",
+              "pdf_url": "https://ncert.nic.in/textbook.php?fesc1=7-11",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        },
+        {
+          "name": "Social Science & English",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "History, Geography & Civics Complete NCERT",
+              "video_url": "https://www.youtube.com/results?search_query=class+6+sst+ncert+full+syllabus",
+              "pdf_url": "https://ncert.nic.in/textbook.php",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://diksha.gov.in/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class_7",
+      "name": "Class 7",
+      "math_lock_level": "basic_arithmetic",
+      "subjects": [
+        {
+          "name": "Mathematics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?gemh1=0-13",
+          "chapters": [
+            {
+              "title": "Integers, Fractions & Simple Equations",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+maths+integers+simple+equations+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?gemh1=1-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Lines, Angles, Triangles & Comparing Quantities",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+maths+lines+angles+triangles+ncert",
+              "pdf_url": "https://ncert.nic.in/textbook.php?gemh1=5-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Perimeter, Area, Algebraic Expressions & Exponents",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+maths+algebraic+expressions+exponents",
+              "pdf_url": "https://ncert.nic.in/textbook.php?gemh1=9-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        },
+        {
+          "name": "Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?gesc1=0-13",
+          "chapters": [
+            {
+              "title": "Nutrition, Heat, Acids-Bases & Physical Changes",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+science+heat+acids+bases+ncert",
+              "pdf_url": "https://ncert.nic.in/textbook.php?gesc1=1-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Motion, Time, Electric Current & Light",
+              "video_url": "https://www.youtube.com/results?search_query=class+7+science+motion+time+electric+current+light",
+              "pdf_url": "https://ncert.nic.in/textbook.php?gesc1=9-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class_8",
+      "name": "Class 8",
+      "math_lock_level": "pre_algebra",
+      "subjects": [
+        {
+          "name": "Mathematics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?hemh1=0-13",
+          "chapters": [
+            {
+              "title": "Rational Numbers, Linear Equations & Quadrilaterals",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+maths+linear+equations+quadrilaterals+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?hemh1=1-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Squares, Cubes, Algebraic Identities & Factorisation",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+maths+algebraic+identities+factorisation",
+              "pdf_url": "https://ncert.nic.in/textbook.php?hemh1=8-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Mensuration, Exponents & Direct-Inverse Proportions",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+maths+mensuration+exponents+ncert",
+              "pdf_url": "https://ncert.nic.in/textbook.php?hemh1=9-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        },
+        {
+          "name": "Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?hesc1=0-13",
+          "chapters": [
+            {
+              "title": "Microorganisms, Coal-Petroleum & Combustion",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+science+microorganisms+combustion+ncert",
+              "pdf_url": "https://ncert.nic.in/textbook.php?hesc1=2-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Force, Pressure, Friction, Sound & Light",
+              "video_url": "https://www.youtube.com/results?search_query=class+8+science+force+pressure+friction+sound+light",
+              "pdf_url": "https://ncert.nic.in/textbook.php?hesc1=8-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class_9",
+      "name": "Class 9 (Foundation)",
+      "math_lock_level": "algebra_equations",
+      "subjects": [
+        {
+          "name": "Mathematics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?iemh1=0-12",
+          "chapters": [
+            {
+              "title": "Number Systems & Polynomials",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+maths+number+system+polynomials+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?iemh1=1-12",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+9+maths+mind+map+all+chapters",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Coordinate Geometry, Linear Equations & Lines-Angles",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+maths+coordinate+geometry+lines+angles",
+              "pdf_url": "https://ncert.nic.in/textbook.php?iemh1=3-12",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Triangles, Quadrilaterals, Circles & Surface Area-Volume",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+maths+triangles+circles+surface+area+volume",
+              "pdf_url": "https://ncert.nic.in/textbook.php?iemh1=7-12",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        },
+        {
+          "name": "Science (Physics, Chem, Bio)",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?iesc1=0-12",
+          "chapters": [
+            {
+              "title": "Chemistry: Matter, Atoms, Molecules & Structure of Atom",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+chemistry+atoms+molecules+structure+of+atom+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?iesc1=1-12",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Physics: Motion, Laws of Motion, Gravitation, Work & Sound",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+physics+motion+force+gravitation+work+energy+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?iesc1=7-12",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Biology: Fundamental Unit of Life & Tissues",
+              "video_url": "https://www.youtube.com/results?search_query=class+9+biology+cell+tissues+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?iesc1=5-12",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class_10",
+      "name": "Class 10 (Boards + Foundation)",
+      "math_lock_level": "algebra_equations",
+      "subjects": [
+        {
+          "name": "Mathematics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?jemh1=0-14",
+          "chapters": [
+            {
+              "title": "Real Numbers, Polynomials & Quadratic Equations",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+maths+polynomials+quadratic+equations+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?jemh1=1-14",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+10+maths+all+chapters+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=class+10+maths+all+formulas+revision",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+10+maths+board+pyqs+chapterwise"
+            },
+            {
+              "title": "Arithmetic Progressions, Triangles & Coordinate Geometry",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+maths+ap+triangles+coordinate+geometry",
+              "pdf_url": "https://ncert.nic.in/textbook.php?jemh1=5-14",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+10+maths+triangles+pyq"
+            },
+            {
+              "title": "Trigonometry, Circles, Surface Areas, Statistics & Probability",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+maths+trigonometry+circles+probability+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?jemh1=8-14",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+10+trigonometry+pyqs"
+            }
+          ]
+        },
+        {
+          "name": "Science",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?jesc1=0-13",
+          "chapters": [
+            {
+              "title": "Chemistry: Chemical Reactions, Acids-Bases, Metals & Carbon Compounds",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+chemistry+complete+revision+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?jesc1=1-13",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+10+chemistry+mind+map",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+10+science+chemistry+pyqs"
+            },
+            {
+              "title": "Physics: Light (Reflection/Refraction), Human Eye, Electricity & Magnetism",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+physics+light+electricity+magnetism+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?jesc1=9-13",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+10+physics+mind+map+formulas",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+10+physics+pyqs"
+            },
+            {
+              "title": "Biology: Life Processes, Control-Coordination, Reproduction & Heredity",
+              "video_url": "https://www.youtube.com/results?search_query=class+10+biology+life+processes+heredity+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?jesc1=5-13",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+10+biology+pyqs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class_11",
+      "name": "Class 11 (Science)",
+      "math_lock_level": "higher_math",
+      "subjects": [
+        {
+          "name": "Physics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?keph1=0-7",
+          "chapters": [
+            {
+              "title": "Units, Kinematics, Laws of Motion & Work-Energy-Power",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+physics+kinematics+nlm+wep+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?keph1=1-7",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+11+physics+mechanics+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=class+11+physics+all+formulas+sheet"
+            },
+            {
+              "title": "Rotational Motion, Gravitation, Solids & Fluids",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+physics+rotational+motion+gravitation+fluids",
+              "pdf_url": "https://ncert.nic.in/textbook.php?keph1=6-7",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Thermodynamics, KTG, Oscillations (SHM) & Waves",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+physics+thermodynamics+shm+waves+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?keph2=0-7",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        },
+        {
+          "name": "Chemistry",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?kech1=0-6",
+          "chapters": [
+            {
+              "title": "Mole Concept, Atomic Structure & Chemical Bonding",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+chemistry+mole+concept+atomic+structure+bonding",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kech1=1-6",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+11+chemistry+mind+map",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Thermodynamics, Equilibrium & Redox Reactions",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+chemistry+thermodynamics+equilibrium+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kech1=5-6",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "GOC (General Organic Chemistry) & Hydrocarbons",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+organic+chemistry+goc+hydrocarbons+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kech2=0-3",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        },
+        {
+          "name": "Mathematics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?kemh1=0-14",
+          "chapters": [
+            {
+              "title": "Sets, Relations-Functions & Trigonometry",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+maths+trigonometry+relations+functions+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kemh1=1-14",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://www.youtube.com/results?search_query=class+11+maths+all+formulas"
+            },
+            {
+              "title": "Complex Numbers, P&C, Binomial & Sequences-Series",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+maths+pnc+binomial+sequence+series",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kemh1=4-14",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            },
+            {
+              "title": "Straight Lines, Conic Sections & Limits-Derivatives",
+              "video_url": "https://www.youtube.com/results?search_query=class+11+maths+conic+sections+limits+derivatives",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kemh1=9-14",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class_12",
+      "name": "Class 12 (Boards)",
+      "math_lock_level": "higher_math",
+      "subjects": [
+        {
+          "name": "Physics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?leph1=0-8",
+          "chapters": [
+            {
+              "title": "Electrostatics, Capacitance & Current Electricity",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+physics+electrostatics+current+electricity+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?leph1=1-8",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+12+physics+mind+map+all+chapters",
+              "formula_url": "https://www.youtube.com/results?search_query=class+12+physics+formula+sheet+revision",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+physics+board+pyqs"
+            },
+            {
+              "title": "Magnetism, EMI & Alternating Current",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+physics+magnetism+emi+ac+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?leph1=4-8",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+physics+emi+ac+pyqs"
+            },
+            {
+              "title": "Ray & Wave Optics, Modern Physics & Semiconductors",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+physics+optics+modern+physics+semiconductors",
+              "pdf_url": "https://ncert.nic.in/textbook.php?leph2=0-6",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+optics+modern+physics+pyqs"
+            }
+          ]
+        },
+        {
+          "name": "Chemistry",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?lech1=0-5",
+          "chapters": [
+            {
+              "title": "Physical: Solutions, Electrochemistry & Chemical Kinetics",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+physical+chemistry+solutions+electrochemistry+kinetics",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lech1=1-5",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+physical+chemistry+pyqs"
+            },
+            {
+              "title": "Inorganic: d & f Block, Coordination Compounds",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+inorganic+coordination+compounds+df+block",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lech1=4-5",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+coordination+compounds+pyqs"
+            },
+            {
+              "title": "Organic: Haloalkanes, Alcohols, Aldehydes, Amines & Biomolecules",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+organic+chemistry+all+name+reactions+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lech2=0-5",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+12+organic+chemistry+mind+map+name+reactions",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+organic+chemistry+pyqs"
+            }
+          ]
+        },
+        {
+          "name": "Mathematics",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php?lemh1=0-6",
+          "chapters": [
+            {
+              "title": "Matrices, Determinants & Inverse Trigonometry",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+maths+matrices+determinants+itf+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lemh1=2-6",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+maths+matrices+pyqs"
+            },
+            {
+              "title": "Calculus: Continuity, Differentiation, Integration & Diff. Equations",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+maths+complete+calculus+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lemh2=0-7",
+              "mindmap_url": "https://www.youtube.com/results?search_query=class+12+calculus+formula+mind+map",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+calculus+board+pyqs"
+            },
+            {
+              "title": "Vectors, 3D Geometry, Linear Programming & Probability",
+              "video_url": "https://www.youtube.com/results?search_query=class+12+maths+vectors+3d+probability+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lemh2=4-7",
+              "mindmap_url": "https://diksha.gov.in/",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=class+12+vectors+3d+pyqs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jee_special",
+      "name": "JEE (Mains & Advanced)",
+      "math_lock_level": "jee_math",
+      "subjects": [
+        {
+          "name": "JEE Physics",
+          "ncert_book_url": "https://jeemain.nta.nic.in/",
+          "chapters": [
+            {
+              "title": "Complete Mechanics (Kinematics to Rotational + Fluids)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+physics+complete+mechanics+revision+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?keph1=0-7",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+physics+mechanics+mind+map+short+notes",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+physics+complete+formula+marathon",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+mechanics+top+pyqs"
+            },
+            {
+              "title": "Electrodynamics (Electrostatics, Current, Magnetism, EMI, AC)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+physics+electrodynamics+complete+revision",
+              "pdf_url": "https://ncert.nic.in/textbook.php?leph1=0-8",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+electrodynamics+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+electrodynamics+formula+sheet",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+electrodynamics+pyqs"
+            },
+            {
+              "title": "Optics, Thermal Physics & Modern Physics (High Weightage)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+modern+physics+optics+thermodynamics+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?leph2=0-6",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+modern+physics+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+modern+physics+all+formulas",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+modern+physics+pyqs"
+            }
+          ]
+        },
+        {
+          "name": "JEE Chemistry",
+          "ncert_book_url": "https://ncert.nic.in/textbook.php",
+          "chapters": [
+            {
+              "title": "Physical Chemistry (Mole, Thermo, Equilibrium, Kinetics, Electrochem)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+physical+chemistry+complete+revision+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kech1=0-6",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+physical+chemistry+formula+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+physical+chemistry+all+formulas",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+physical+chemistry+pyqs"
+            },
+            {
+              "title": "Organic Chemistry (GOC, Isomerism, Reaction Mechanisms & Named Reactions)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+organic+chemistry+complete+revision+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lech2=0-5",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+organic+chemistry+road+map+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+organic+reagents+name+reactions",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+organic+chemistry+pyqs"
+            },
+            {
+              "title": "Inorganic Chemistry (Periodic Table, Bonding, Coordination, Block Chem)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+inorganic+chemistry+ncert+line+by+line+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lech1=0-5",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+inorganic+chemistry+mind+map",
+              "formula_url": "https://ncert.nic.in/exemplar-problems.php",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+inorganic+chemistry+pyqs"
+            }
+          ]
+        },
+        {
+          "name": "JEE Mathematics",
+          "ncert_book_url": "https://jeemain.nta.nic.in/",
+          "chapters": [
+            {
+              "title": "Calculus (Limits, Continuity, AOD, Indefinite/Definite Integration, Area, DE)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+maths+complete+calculus+revision+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lemh2=0-7",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+calculus+mind+map+formulas",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+maths+complete+formula+revision",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+calculus+top+pyqs"
+            },
+            {
+              "title": "Algebra (Quadratic, Complex, Sequence-Series, P&C, Binomial, Matrices, Probability)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+maths+complete+algebra+revision+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?kemh1=0-14",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+algebra+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+algebra+all+formulas",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+algebra+pyqs"
+            },
+            {
+              "title": "Coordinate Geometry, Vectors & 3D Geometry (High Scoring)",
+              "video_url": "https://www.youtube.com/results?search_query=jee+maths+coordinate+geometry+vectors+3d+one+shot",
+              "pdf_url": "https://ncert.nic.in/textbook.php?lemh2=4-7",
+              "mindmap_url": "https://www.youtube.com/results?search_query=jee+coordinate+geometry+vectors+3d+mind+map",
+              "formula_url": "https://www.youtube.com/results?search_query=jee+vectors+3d+coordinate+formulas",
+              "pyq_url": "https://www.youtube.com/results?search_query=jee+main+vectors+3d+pyqs"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
