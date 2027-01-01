@@ -6,7 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.media.Ringtone
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.IBinder
@@ -16,7 +17,7 @@ import android.os.VibratorManager
 import android.os.PowerManager
 
 class AlarmForegroundService : Service() {
-    private var ringtone: Ringtone? = null
+    private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
@@ -40,23 +41,22 @@ class AlarmForegroundService : Service() {
                     )
                 stopAlarm()
             }
-            else -> startAlarm(intent?.getStringExtra("label") ?: "Morning alarm")
+            else -> startAlarm(
+                intent?.getStringExtra("label") ?: "Morning alarm",
+                intent?.getStringExtra("ringtone_uri"),
+                intent?.getBooleanExtra("math_wake_up", false) == true
+            )
         }
         return START_NOT_STICKY
     }
 
-    private fun startAlarm(label: String) {
+    private fun startAlarm(label: String, customRingtone: String?, mathWakeUp: Boolean) {
         createChannel()
-        startForeground(NOTIFICATION_ID, notification(label))
+        startForeground(NOTIFICATION_ID, notification(label, mathWakeUp))
         wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:morning-alarm")
             .apply { acquire(30 * 60 * 1_000L) }
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        ringtone = RingtoneManager.getRingtone(this, uri)?.apply {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isLooping = true
-            play()
-        }
+        playAlarmSound(customRingtone)
         vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
         } else {
@@ -72,12 +72,56 @@ class AlarmForegroundService : Service() {
         }
     }
 
-    private fun notification(label: String): Notification {
+    private fun playAlarmSound(customRingtone: String?) {
+        val candidates = buildList<android.net.Uri> {
+            customRingtone?.takeIf(String::isNotBlank)?.let { add(android.net.Uri.parse(it)) }
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)?.let(::add)
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)?.let(::add)
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)?.let(::add)
+        }.distinct()
+        player?.release()
+        player = null
+        fun prepareCandidate(index: Int) {
+            if (index >= candidates.size) {
+                android.util.Log.e("FocusShieldAlarm", "No alarm, ringtone, or notification sound could be played.")
+                return
+            }
+            val uri = candidates[index]
+            val candidate = MediaPlayer()
+            try {
+                candidate.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                candidate.isLooping = true
+                candidate.setVolume(1f, 1f)
+                candidate.setDataSource(this, uri)
+                candidate.setOnPreparedListener { it.start() }
+                candidate.setOnErrorListener { failed, _, _ ->
+                    failed.release()
+                    if (player === failed) player = null
+                    prepareCandidate(index + 1)
+                    true
+                }
+                player = candidate
+                candidate.prepareAsync()
+            } catch (failure: Exception) {
+                candidate.release()
+                prepareCandidate(index + 1)
+            }
+        }
+        prepareCandidate(0)
+    }
+
+    private fun notification(label: String, mathWakeUp: Boolean): Notification {
         val fullScreen = PendingIntent.getActivity(
             this, 0,
             Intent(this, AlarmRingingActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                .putExtra("label", label),
+                .putExtra("label", label)
+                .putExtra("math_wake_up", mathWakeUp),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val stop = PendingIntent.getService(
@@ -114,8 +158,9 @@ class AlarmForegroundService : Service() {
     }
 
     private fun stopAlarm() {
-        ringtone?.stop()
-        ringtone = null
+        player?.runCatching { stop() }
+        player?.release()
+        player = null
         vibrator?.cancel()
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
@@ -124,7 +169,9 @@ class AlarmForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        ringtone?.stop()
+        player?.runCatching { stop() }
+        player?.release()
+        player = null
         vibrator?.cancel()
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null

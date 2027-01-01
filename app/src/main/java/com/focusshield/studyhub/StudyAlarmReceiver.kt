@@ -63,7 +63,10 @@ object StudySchedulers {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (action == ACTION_MORNING) {
             val showIntent = PendingIntent.getActivity(
-                context, requestCode(id, "show"), Intent(context, MainActivity::class.java),
+                context, requestCode(id, "show"),
+                Intent(context, AlarmRingingActivity::class.java)
+                    .putExtra("label", "Morning alarm")
+                    .putExtra("math_wake_up", false),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             manager.setAlarmClock(AlarmManager.AlarmClockInfo(candidate.timeInMillis, showIntent), pending)
@@ -144,6 +147,8 @@ class StudyAlarmReceiver : BroadcastReceiver() {
         val service = Intent(context, AlarmForegroundService::class.java).apply {
             action = AlarmForegroundService.ACTION_START
             putExtra("label", alarm.get("label")?.asString ?: "Morning alarm")
+            putExtra("ringtone_uri", alarm.get("ringtone_uri")?.asString)
+            putExtra("math_wake_up", alarm.get("math_wake_up")?.asBoolean == true)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(service)
         else context.startService(service)

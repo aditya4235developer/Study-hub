@@ -39,17 +39,24 @@ object ContentStore {
     }
 
     fun refresh(context: Context, url: String): JsonObject {
-        require(url.startsWith("https://")) { "Enter a valid HTTPS GitHub Raw URL." }
-        val request = Request.Builder().url(url).build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) error("Content refresh failed (HTTP ${response.code}).")
-            val body = response.body?.string() ?: error("The server returned an empty response.")
-            val parsed = gson.fromJson(body, JsonObject::class.java)
-                ?: error("The downloaded content is not valid JSON.")
-            val normalized = normalize(parsed, bundled(context))
-            save(context, normalized)
-            saveRawUrl(context, url)
-            return normalized
+        require(url.startsWith("https://")) { "Enter a valid HTTPS GitHub Raw URL: $url" }
+        try {
+            val request = Request.Builder().url(url).build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) error("HTTP ${response.code}")
+                val body = response.body?.string() ?: error("The server returned an empty response.")
+                val parsed = gson.fromJson(body, JsonObject::class.java)
+                    ?: error("The downloaded content is not valid JSON.")
+                val normalized = normalize(parsed, bundled(context))
+                save(context, normalized)
+                saveRawUrl(context, url)
+                return normalized
+            }
+        } catch (failure: Exception) {
+            throw IllegalStateException(
+                "Content refresh failed at $url: ${failure.message ?: failure.javaClass.simpleName}",
+                failure
+            )
         }
     }
 
@@ -85,5 +92,5 @@ object ContentStore {
     }
 
     const val DEFAULT_RAW_URL =
-        "https://raw.githubusercontent.com/OWNER/REPOSITORY/main/study_content.json"
+        "https://raw.githubusercontent.com/aditya4235developer/Study-hub/main/study_content.json"
 }
