@@ -71,6 +71,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -514,6 +515,15 @@ private fun ScrollablePage(notice: String, content: @Composable () -> Unit) {
 private fun Dashboard(content: JsonObject, accent: Color, active: Boolean, onNavigate: (String) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("focusshield", Context.MODE_PRIVATE) }
+    val progressPrefs = remember { context.getSharedPreferences("chapter_progress", Context.MODE_PRIVATE) }
+    var progressRevision by remember { mutableStateOf(0) }
+    DisposableEffect(progressPrefs) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key?.startsWith("studied_") == true) progressRevision++
+        }
+        progressPrefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { progressPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var examName by remember { mutableStateOf(prefs.getString("exam_name", "") ?: "") }
     var examDate by remember { mutableStateOf(prefs.getString("exam_date", "") ?: "") }
     val quotes = content.array("daily_quotes")
@@ -543,14 +553,15 @@ private fun Dashboard(content: JsonObject, accent: Color, active: Boolean, onNav
         }
     }
     val now = System.currentTimeMillis()
-    val dueRevisions = context.getSharedPreferences("chapter_progress", Context.MODE_PRIVATE)
-        .all.filter { (key, value) ->
+    val revisionSnapshot = progressRevision
+    val dueRevisions = remember(progressPrefs, revisionSnapshot, now) {
+        progressPrefs.all.filter { (key, value) ->
             key.startsWith("studied_") && !key.endsWith(".timestamp") && value == true
         }.count { (key, _) ->
-            val studiedAt = context.getSharedPreferences("chapter_progress", Context.MODE_PRIVATE)
-                .getLong("$key.timestamp", 0L)
+            val studiedAt = progressPrefs.getLong("$key.timestamp", 0L)
             studiedAt > 0L && listOf(1, 3, 7, 21).any { now >= studiedAt + it * 86_400_000L }
         }
+    }
     if (dueRevisions > 0) {
         HubCard(Color(0xFFFFB300)) {
             Text("REVISION RADAR", color = Color(0xFFFFB300), fontWeight = FontWeight.Bold)
@@ -698,11 +709,14 @@ private fun ChapterListScreen(
     val studied = remember(selectedClass, selectedSubject) {
         context.getSharedPreferences("chapter_progress", Context.MODE_PRIVATE)
     }
+    var progressRevision by remember(selectedClass, selectedSubject) { mutableStateOf(0) }
     val visibleChapters = chapters.filter {
         it.asJsonObject.string("title").contains(query, ignoreCase = true)
     }
-    val completed = chapters.count {
-        studied.getBoolean(chapterProgressKey(selectedClass, selectedSubject, it.asJsonObject.string("title")), false)
+    val completed = remember(selectedClass, selectedSubject, chapters, progressRevision) {
+        chapters.count {
+            studied.getBoolean(chapterProgressKey(selectedClass, selectedSubject, it.asJsonObject.string("title")), false)
+        }
     }
     Text(
         "Subject progress · ${if (chapters.size() == 0) 0 else completed * 100 / chapters.size()}%",
@@ -729,6 +743,7 @@ private fun ChapterListScreen(
                     onCheckedChange = { checked ->
                         studied.edit().putBoolean(key, checked)
                             .putLong("$key.timestamp", if (checked) System.currentTimeMillis() else 0L).apply()
+                        progressRevision++
                     }
                 )
                 Text("Mark studied", modifier = Modifier.weight(1f), color = Color(0xFF94A3B8))
@@ -744,6 +759,7 @@ private fun ChapterScreen(chapter: JsonObject, accent: Color, onOpenPdf: (String
     val scope = rememberCoroutineScope()
     var downloadProgress by remember(chapter) { mutableStateOf<Float?>(null) }
     var downloadError by remember(chapter) { mutableStateOf("") }
+    var fileRevision by remember(chapter) { mutableStateOf(0) }
     Text(chapter.string("title"), fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 14.dp))
     val actions = listOf(
         "Video Lectures" to "video_url",
@@ -756,7 +772,9 @@ private fun ChapterScreen(chapter: JsonObject, accent: Color, onOpenPdf: (String
         val url = chapter.string(key)
         if (url.isNotBlank()) {
             val isPdf = title.contains("PDF", ignoreCase = true) && isDirectPdfUrl(url)
-            val localPdf = if (isPdf) OfflinePdfStore.fileFor(context, url) else null
+            val localPdf = remember(url, fileRevision) {
+                if (isPdf) OfflinePdfStore.fileFor(context, url).takeIf { it.exists() } else null
+            }
             HubCard(accent) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -764,7 +782,10 @@ private fun ChapterScreen(chapter: JsonObject, accent: Color, onOpenPdf: (String
                         if (isPdf && localPdf?.exists() == true) {
                             Text("Offline Ready", color = Color(0xFF4ADE80), modifier = Modifier.padding(end = 8.dp))
                             Button(onClick = { onOpenPdf(localPdf.absolutePath) }) { Text("Open") }
-                            TextButton(onClick = { localPdf.delete() }) { Text("Delete") }
+                            TextButton(onClick = {
+                                if (localPdf.delete()) fileRevision++
+                                else downloadError = "Could not delete the offline PDF."
+                            }) { Text("Delete") }
                         } else if (isPdf) {
                             Button(
                                 enabled = downloadProgress == null,
@@ -774,10 +795,17 @@ private fun ChapterScreen(chapter: JsonObject, accent: Color, onOpenPdf: (String
                                     scope.launch {
                                         val result = runCatching {
                                             withContext(Dispatchers.IO) {
-                                                OfflinePdfStore.download(context, url) { downloadProgress = it }
+                                                OfflinePdfStore.download(context, url) { value ->
+                                                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                                        downloadProgress = value
+                                                    }
+                                                }
                                             }
                                         }
-                                        if (result.isSuccess) downloadProgress = null
+                                        if (result.isSuccess) {
+                                            fileRevision++
+                                            downloadProgress = null
+                                        }
                                         else {
                                             downloadError = result.exceptionOrNull()?.message ?: "PDF download failed."
                                             downloadProgress = null
@@ -1314,6 +1342,9 @@ private fun MorningAlarmScreen() {
                 label = alarm.string("label")
                 minute = alarm.get("minute").asInt
                 mathWakeUp = alarm.get("math_wake_up")?.asBoolean == true
+                ringtoneUri = alarm.get("ringtone_uri")?.asString
+                    ?: context.getSharedPreferences("focusshield", Context.MODE_PRIVATE)
+                        .getString("alarm_ringtone_uri", null)
                 selectedDays.clear()
                 alarm.getAsJsonArray("days")?.forEach { selectedDays.add(it.asInt) }
             },

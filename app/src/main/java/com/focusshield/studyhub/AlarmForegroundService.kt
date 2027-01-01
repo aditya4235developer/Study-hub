@@ -25,9 +25,12 @@ class AlarmForegroundService : Service() {
         when (intent?.action) {
             ACTION_STOP -> stopAlarm()
             ACTION_SNOOZE -> {
+                val alarmPrefs = getSharedPreferences("focusshield", MODE_PRIVATE)
                 val snooze = Intent(this, AlarmForegroundService::class.java).apply {
                     action = ACTION_START
-                    putExtra("label", "Snoozed alarm")
+                    putExtra("label", alarmPrefs.getString("ringing_alarm_label", "Snoozed alarm"))
+                    putExtra("ringtone_uri", alarmPrefs.getString("ringing_alarm_uri", null))
+                    putExtra("math_wake_up", alarmPrefs.getBoolean("ringing_alarm_math", false))
                 }
                 val pending = PendingIntent.getService(
                     this, SNOOZE_ID, snooze,
@@ -51,6 +54,11 @@ class AlarmForegroundService : Service() {
     }
 
     private fun startAlarm(label: String, customRingtone: String?, mathWakeUp: Boolean) {
+        getSharedPreferences("focusshield", MODE_PRIVATE).edit()
+            .putString("ringing_alarm_label", label)
+            .putString("ringing_alarm_uri", customRingtone)
+            .putBoolean("ringing_alarm_math", mathWakeUp)
+            .apply()
         createChannel()
         startForeground(NOTIFICATION_ID, notification(label, mathWakeUp))
         wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)

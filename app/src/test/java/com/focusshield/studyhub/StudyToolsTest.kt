@@ -8,6 +8,14 @@ import kotlin.random.Random
 
 class StudyToolsTest {
     @Test
+    fun defaultStudyContentUrlTargetsThisRepository() {
+        assertEquals(
+            "https://raw.githubusercontent.com/aditya4235developer/Study-hub/main/study_content.json",
+            ContentStore.DEFAULT_RAW_URL
+        )
+    }
+
+    @Test
     fun calculatorEvaluatesScientificExpressions() {
         assertEquals(14.0, CalculatorEngine("2 + 3 * 4").evaluate(), 0.000001)
         assertEquals(512.0, CalculatorEngine("(2 + 2)^3 * 8").evaluate(), 0.000001)
